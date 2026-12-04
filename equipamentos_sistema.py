@@ -1222,7 +1222,10 @@ def instalacao_com_adendo(movel, tanque_nome, bomba_nome, posto_nome) -> str:
       - móvel, mas o nome diz fixo/pedestal ou o tanque tem o nome do posto
         e nada de comboio/placa ("PIRECAL Guarani/GO") → "nome sugere fixo";
       - fixa, mas o nome fala em comboio, caminhão ou placa → "nome sugere comboio"."""
-    if movel is None or (isinstance(movel, float) and pd.isna(movel)):
+    # pd.isna cobre None, NaN e o pd.NA da coluna booleana anulável: bomba que
+    # está no uso mas não no cadastro de hoje não tem tanque, e bool(pd.NA)
+    # quebra a aba inteira
+    if movel is None or pd.isna(movel):
         return "—"
     nomes = _normalizar_texto(f"{tanque_nome or ''} {bomba_nome or ''}")
     diz_movel = bool(_NOME_DIZ_MOVEL.search(nomes))
